@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem e-Hadir KOKU - Sekolah Rendah Penapar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tab-active { border-bottom: 4px solid #2563eb; color: #2563eb; background-color: #f8fafc; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <div id="app">
+        <!-- Landing Page / Club Selection -->
+        <div id="selection-screen" class="min-h-screen relative flex flex-col items-center justify-center p-6 overflow-hidden">
+            <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-1000" id="hero-bg" 
+                 style="background-image: url('https://i.imgur.com/btu0HA2.png'); filter: blur(8px); transform: scale(1.1);"></div>
+            <div class="absolute inset-0 z-0 bg-slate-900/40"></div>
+
+            <div class="max-w-4xl w-full z-10 text-center">
+                <div class="flex justify-center mb-6">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full blur opacity-40 group-hover:opacity-60 transition duration-1000"></div>
+                        <img src="https://i.imgur.com/e9jmxuT.png" alt="Logo Sekolah" class="relative w-36 h-36 md:w-44 md:h-44 object-contain rounded-full bg-white p-2 shadow-2xl">
+                    </div>
+                </div>
+                <h1 class="text-3xl md:text-5xl font-black text-white mb-2 tracking-tight uppercase drop-shadow-lg">Sistem e-Hadir KOKU</h1>
+                <p class="text-slate-100 font-bold text-sm md:text-base drop-shadow-md mb-10 uppercase tracking-widest">Sekolah Rendah Penapar, Brunei Darussalam</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="club-grid">
+                    <!-- Dinamik dimasukkan oleh JS -->
+                </div>
+
+                <footer class="mt-12">
+                    <p class="text-white/80 text-sm font-black tracking-widest italic uppercase drop-shadow-md">Disediakan Oleh Cikgu Aleesya</p>
+                </footer>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Screen -->
+        <div id="main-screen" class="hidden">
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+                <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button onclick="backToSelection()" class="p-2 hover:bg-slate-100 rounded-full text-slate-600">
+                            <i class="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <img id="header-club-img" src="" class="w-8 h-8 md:w-10 md:h-10 object-contain rounded-lg">
+                            <h1 id="header-club-name" class="text-base md:text-lg font-black uppercase text-slate-800"></h1>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="save-btn" onclick="saveData()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-emerald-700 disabled:opacity-50">
+                            <i class="fas fa-save"></i> <span class="hidden md:inline">Simpan Rekod</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="bg-white border-b border-slate-200 sticky top-[65px] z-40">
+                <div class="max-w-6xl mx-auto px-4 flex justify-around md:justify-start md:space-x-8">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex flex-col md:flex-row items-center gap-2 py-4 px-2 font-bold text-xs md:text-sm tab-active">
+                        <i class="fas fa-chart-line"></i> <span>LAPORAN</span>
+                    </button>
+                    <button onclick="switchTab('attendance')" id="tab-attendance" class="flex flex-col md:flex-row items-center gap-2 py-4 px-2 font-bold text-xs md:text-sm text-slate-500">
+                        <i class="fas fa-calendar-check"></i> <span>KEHADIRAN</span>
+                    </button>
+                    <button onclick="switchTab('students')" id="tab-students" class="flex flex-col md:flex-row items-center gap-2 py-4 px-2 font-bold text-xs md:text-sm text-slate-500">
+                        <i class="fas fa-users"></i> <span>AHLI</span>
+                    </button>
+                </div>
+            </nav>
+
+            <main class="max-w-6xl mx-auto px-4 pt-6 pb-20">
+                <!-- Tab Laporan -->
+                <div id="content-dashboard" class="space-y-6">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm">
+                            <div class="text-blue-600 text-[10px] font-black uppercase mb-1">Total Ahli</div>
+                            <div id="stat-total-students" class="text-2xl font-black">0</div>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 shadow-sm">
+                            <div class="text-emerald-600 text-[10px] font-black uppercase mb-1">Hadir Sesi Ini</div>
+                            <div id="stat-present" class="text-2xl font-black">0</div>
+                        </div>
+                        <button onclick="addMeeting()" class="bg-white border-2 border-dashed border-slate-200 p-4 rounded-xl flex flex-col items-center justify-center hover:bg-slate-50 transition-all">
+                            <i class="fas fa-plus-circle text-blue-600 mb-1"></i>
+                            <span class="text-[10px] font-black uppercase text-slate-500">Tambah Sesi</span>
+                        </button>
+                        <button onclick="exportCSV()" class="bg-white border-2 border-slate-200 p-4 rounded-xl flex flex-col items-center justify-center hover:bg-slate-50 transition-all">
+                            <i class="fas fa-file-export text-emerald-600 mb-1"></i>
+                            <span class="text-[10px] font-black uppercase text-slate-500">Export CSV</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto hide-scrollbar">
+                            <table class="w-full text-[11px] md:text-xs text-left" id="report-table">
+                                <!-- Data diletakkan oleh JS -->
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Kehadiran -->
+                <div id="content-attendance" class="hidden space-y-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Pilih Sesi</label>
+                            <select id="session-select" onchange="updateAttendanceUI()" class="w-full p-3 border-2 border-slate-100 rounded-xl bg-slate-50 font-black text-blue-600 outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Tarikh Perjumpaan</label>
+                            <input type="date" class="w-full p-3 border-2 border-slate-100 rounded-xl font-bold bg-slate-50 outline-none" value="2026-02-06">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="attendance-list">
+                        <!-- Senarai murid oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Tab Ahli -->
+                <div id="content-students" class="hidden">
+                    <div class="flex flex-col lg:flex-row gap-8 items-start">
+                        <!-- Borang Pendaftaran -->
+                        <div class="w-full lg:w-1/3">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="font-black text-xl mb-4 text-slate-800 uppercase tracking-tight">Daftar Ahli Baru</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="text-[10px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Nama Penuh Murid</label>
+                                        <input id="new-name" placeholder="MUHAMMAD ALI" class="w-full p-4 border-2 border-slate-100 rounded-2xl uppercase text-sm font-black outline-none focus:border-blue-500 bg-slate-50">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Kelas</label>
+                                        <input id="new-class" placeholder="TAHUN 1" class="w-full p-4 border-2 border-slate-100 rounded-2xl uppercase text-sm font-black outline-none focus:border-blue-500 bg-slate-50">
+                                    </div>
+                                    <button onclick="addNewStudent()" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-black shadow-lg hover:bg-blue-700 active:scale-95 transition-all">
+                                        <i class="fas fa-plus mr-2"></i> TAMBAH AHLI
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-6 p-4 bg-blue-50 rounded-2xl border border-blue-100 text-blue-700 text-xs font-bold leading-relaxed">
+                                <i class="fas fa-info-circle mr-1"></i> Sila pastikan ejaan nama adalah betul mengikut kad pengenalan murid.
+                            </div>
+                        </div>
+
+                        <!-- Senarai Ahli -->
+                        <div class="w-full lg:w-2/3 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-black text-slate-800 text-lg uppercase">Ahli Sedia Ada</h3>
+                                <span id="student-count-badge" class="bg-slate-200 text-slate-600 px-3 py-1 rounded-full text-[10px] font-black uppercase">0 MURID</span>
+                            </div>
+                            <div id="student-list" class="space-y-3">
+                                <!-- Senarai ahli -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-[100] hidden animate-bounce">
+            <div class="bg-emerald-600 text-white px-6 py-3 rounded-full font-bold shadow-2xl flex items-center gap-2">
+                <i class="fas fa-check-circle"></i> <span id="toast-msg">Rekod Disimpan!</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'e-hadir-koku-2026';
+
+        let currentUser = null;
+        let currentClub = null;
+        let studentsData = [];
+        let totalMeetings = 12;
+        let activeTab = 'dashboard';
+        let currentMeeting = 1;
+        let unsubscribeClub = null;
+
+        const MASTER_DATA = {
+            badminton: [
+                {id: "b1", name: "MUHAMMAD AMMAR AR-RAYYAN BIN MUHAMMAD DZUL IKRAM", class: "PRA"},
+                {id: "b2", name: "WAIZ AMRIN BIN ABDULLAH", class: "PRA"},
+                {id: "b3", name: "SITI KHADIJAH BINTI HAJI RAMLI", class: "PRA"},
+                {id: "b4", name: "ASYRAF ANAS BIN MUHAMMAD NAJIB IZZUDIN", class: "TAHUN 1"},
+                {id: "b5", name: "NUR INARA UFAIRA BINTI ROMAINOOR", class: "TAHUN 1"},
+                {id: "b6", name: "NURUL RAISSA HANA BINTI ABDUL HAKIM", class: "TAHUN 1"},
+                {id: "b7", name: "MIKAEL BIN KAMALUDDIN", class: "TAHUN 2"},
+                {id: "b8", name: "MUHAMMAD IRFAN LUQMAN BIN JUNAIDI", class: "TAHUN 2"},
+                {id: "b9", name: "MUHAMMAD ADAM FAKHRULLAH BIN ABDULLAH", class: "TAHUN 3"},
+                {id: "b10", name: "AISYAH RANIA BINTI MOHAMAD NAZIB MU'IZZUDDIN", class: "TAHUN 3"},
+                {id: "b11", name: "NAILA AZ-ZAHRA BINTI MOHAMMAD NORMAHEZWAN", class: "TAHUN 3"},
+                {id: "b12", name: "MOHAMMAD MUAZZAM AFFAN BIN MOHAMAD HAIRUL HILMI", class: "TAHUN 4"},
+                {id: "b13", name: "SYAKIRAH BINTI JAMIL", class: "TAHUN 4"},
+                {id: "b14", name: "AFRINA ADRIANA BINTI MOHAMAD NAZIB MU'IZZUDDIN", class: "TAHUN 4"},
+                {id: "b15", name: "MUHAMMAD ADI SHAZWAN BIN MUHAMMAD KHAIRUDDIN", class: "TAHUN 5"},
+                {id: "b16", name: "FAIDA ANNAILA BINTI MOHAMMAD FAIZUL", class: "TAHUN 5"},
+                {id: "b17", name: "AFIF RAYYAN BIN RASIANTI", class: "TAHUN 6"},
+                {id: "b18", name: "NUR ANEESA ZULAIKHA BINTI SHAFRIN@MAISARA", class: "TAHUN 6"},
+                {id: "b19", name: "NURUL ALISHA SYAMIMI BINTI HAMDANI", class: "TAHUN 6"},
+                {id: "b20", name: "SAFEERAH FIKRIYAH BINTI SAHROM MIZAN", class: "TAHUN 6"},
+                {id: "b21", name: "INARA HANA ANAK SUPIAN", class: "TAHUN 2"},
+                {id: "b22", name: "AWANG MUHAMMAD HAQQUL MU'MIN BIN AHMAD AHSAN", class: "TAHUN 3"},
+                {id: "b23", name: "MUHAMMAD WAFIY BIN MUHAMMAD HIZAAMUDDIN", class: "TAHUN 4"},
+                {id: "b24", name: "MUHAMMAD EZAR ARYYAN BIN FATHURRAHMAN", class: "PRA"}
+            ],
+            green_buddies: [
+                {id: "g1", name: "ABID ZEYHAN BIN MUHAMMAD ALI NOR", class: "PRA"},
+                {id: "g2", name: "NUR AYRA MIKAYLA DELISHA BINTI MOHAMAD SHAHRUDDIN", class: "PRA"},
+                {id: "g3", name: "MOHAMMAD MARWAN NAZARUDDIN BIN WARDI", class: "TAHUN 1"},
+                {id: "g4", name: "R. MOHAMED RAJWAAN", class: "TAHUN 1"},
+                {id: "g5", name: "NUR ALAIKHA SALSABILLA BINTI KHAIRUL", class: "TAHUN 1"},
+                {id: "g6", name: "AHMED AZHAR BIN MUHAMMAD NAJIB IZZUDDIN", class: "TAHUN 2"},
+                {id: "g7", name: "NUR MIKAYLA RAIHANAH BINTI YUSRI", class: "TAHUN 2"},
+                {id: "g8", name: "ASHA ARIRI BIN ASDEIRA", class: "TAHUN 3"},
+                {id: "g9", name: "MOHAMMAD NURQASYAH MIKHAEL BIN MOHAMMAD NORIZMANIZAM SHAH", class: "TAHUN 3"},
+                {id: "g10", name: "NURUL ALEESA QAISARA BINTI HAMDANI", class: "TAHUN 3"},
+                {id: "g11", name: "MOHAMMAD AL-MAWARDI BIN ABDULLAH", class: "TAHUN 4"},
+                {id: "g12", name: "MUHAMMAD ARSYAD AZ-ZUHRIY BIN MOHAMMAD REDZUAN", class: "TAHUN 4"},
+                {id: "g13", name: "NUR AZYAN AFRINA AZ-ZAHRA BINTI MOHAMMAD AYUB", class: "TAHUN 4"},
+                {id: "g14", name: "MUHAMMAD RAFFAEQ BIN MUHAMMAD RAZIQ NAZHAN", class: "TAHUN 5"},
+                {id: "g15", name: "ZAZA NOOR ALLYSAH LOO @ EMILY EMELDA LOO", class: "TAHUN 5"},
+                {id: "g16", name: "MOHAMMAD NURQASHFIY NUFAEL BIN MOHAMMAD NORIZMANIZAM SHAH @MOHAMMAD FARIZ", class: "TAHUN 6"},
+                {id: "g17", name: "MUHAMMAD FAQIH KHAIRI 'ADLY BIN HUZAIMI", class: "TAHUN 6"},
+                {id: "g18", name: "HERLEY AERILYNN BINTI HAMREY", class: "TAHUN 6"},
+                {id: "g19", name: "MUHAMMAD AMMAR RAZIQ BIN ABDULLAH", class: "TAHUN 6"},
+                {id: "g20", name: "NEGRU ABELL FLORIN MIKHELLE", class: "TAHUN 5"},
+                {id: "g21", name: "MOHAMMAD AIDIL RIZQI BIN MOHAMMAD DIRASAH", class: "PRA"},
+                {id: "g22", name: "MUHAMMAD IKHWAN HAZIM BIN HAJI SHARUNI", class: "TAHUN 1"},
+                {id: "g23", name: "MUHAMMAD ADEEL FATTAH BIN KHIRUL FADILLAH", class: "TAHUN 3"},
+                {id: "g24", name: "NUR AYAANA ZULAIKAH BINTI FATHURRAHMAN", class: "TAHUN 2"}
+            ],
+            kerohanian: [
+                {id: "k1", name: "ADZRIEL RAYYAN BIN MOHAMAD NAZIB MU'IZZUDDIN", class: "PRA"},
+                {id: "k2", name: "NUR AIRA DELISHA BINTI MUHAMMAD HIZAAMUDDIN", class: "PRA"},
+                {id: "k3", name: "SITI NURAISYAH HUMAIRAH BINTI MUHAMMAD KHAIRUDDIN", class: "PRA"},
+                {id: "k4", name: "ROZNORALFEY HAIKARL HIRLZASHRIZANNIEZY BIN ROZY", class: "TAHUN 1"},
+                {id: "k5", name: "NUR HUMAIRA AZZAHRA BINTI YUSRI", class: "TAHUN 1"},
+                {id: "k6", name: "NUR NAZMYA MUAZZARA BINTI MUHAMMAD AZHARUDDIN", class: "TAHUN 1"},
+                {id: "k7", name: "MOHAMAD ASMAWI BIN MOHAMAD YUSHASNI", class: "TAHUN 2"},
+                {id: "k8", name: "MUHAMMAD SHAFIQ RAYYAN AL-FARIZQI BIN SHAFRIN", class: "TAHUN 2"},
+                {id: "k9", name: "MUHAMMAD JAFIY FAKHRUL BIN JEPARI", class: "TAHUN 3"},
+                {id: "k10", name: "FATTAH NAFIE AL-QASHRI BIN FADLY", class: "TAHUN 3"},
+                {id: "k11", name: "NUR AINARA DALISYA BINTI MOHAMAD DANIE SUSANTI", class: "TAHUN 3"},
+                {id: "k12", name: "NUR VARISHA AL NAYRA BINTI MOHAMMAD NURHAZMAN", class: "TAHUN 3"},
+                {id: "k13", name: "AWRA HADHIRAH NUR SYAUQINA BINTI HAZIMAN", class: "TAHUN 4"},
+                {id: "k14", name: "NUR ALIYAH FAQIHAH BINTI HAJI MOHAMMAD FADZILLAH", class: "TAHUN 4"},
+                {id: "k15", name: "MOHAMMAD QARIZH KHALEEL BIN MOHAMMAD ASMAWI", class: "TAHUN 5"},
+                {id: "k16", name: "MUHAMMAD AIDIL'WAFI BIN MUHAMMAD DINIE IKHWAN", class: "TAHUN 5"},
+                {id: "k17", name: "NUR FATIHAH FITRI BINTI MOHD SHAHRIZAN", class: "TAHUN 6"},
+                {id: "k18", name: "MOHAMMAD HASSAN BIN HAJI RAMLI", class: "TAHUN 6"},
+                {id: "k19", name: "NUR ALYSSHA RIZQINA BINTI KHAIRUL", class: "TAHUN 6"},
+                {id: "k20", name: "MD SYAHMI RAZI BIN RISIDI", class: "TAHUN 6"},
+                {id: "k21", name: "AMSYAR RAYHAAN BIN FATHURRAHMAN", class: "TAHUN 3"},
+                {id: "k22", name: "MUHAMMAD AAKIF RIZQY BIN SUKINI", class: "TAHUN 2"},
+                {id: "k23", name: "MUHAMMAD AL-AMIN BIN MOHAMAD NORMAHEZWAN", class: "TAHUN 1"},
+                {id: "k24", name: "MUHAMMAD DANIAL ZAFRAN BIN NORAZRIN", class: "PRA"},
+                {id: "k25", name: "MUHAMMAD HAFIZ BIN ABDULLAH", class: "TAHUN 4"}
+            ],
+            multimedia: [
+                {id: "m1", name: "NOAH SYLVESTER ANAK SIMON", class: "PRA"},
+                {id: "m2", name: "SAFA AMANIE BINTI MOHAMMAD FAIZUL", class: "PRA"},
+                {id: "m3", name: "ZAHEERA ALISHA LOO @ QISTINA LOO", class: "PRA"},
+                {id: "m4", name: "AK MOHAMAD ZEIYAAD 'AREEF BIN PG HAJI MOHAMAD ARUL FAEIZAL", class: "TAHUN 1"},
+                {id: "m5", name: "MUHAMMAD IRFAN FURQAN BIN JUNAIDI", class: "TAHUN 1"},
+                {id: "m6", name: "NEGRU AURELLIUS DEJAN FLORIN STEFANOS", class: "TAHUN 1"},
+                {id: "m7", name: "MUHAMMAD YUNUS BIN KHAIRUL @ IKRAM", class: "TAHUN 2"},
+                {id: "m8", name: "NUR HANNA BARIZAH BINTI MUHAMMAD RIFAIE", class: "TAHUN 2"},
+                {id: "m9", name: "ADHWA AFRINA BINTI MUHAMMAD ALI NOR", class: "TAHUN 3"},
+                {id: "m10", name: "NUR ALINA UFAIRAH BINTI ABDULLAH", class: "TAHUN 3"},
+                {id: "m11", name: "NUR ASY'LIN MURSYIDAH BINTI MUZHAFFAR", class: "TAHUN 3"},
+                {id: "m12", name: "MOHAMMAD HARRAZ ZHAFRAN BIN MOHAMMAD ASMAWI", class: "TAHUN 4"},
+                {id: "m13", name: "MOHAMMAD ZAAHYD 'AFEEF BIN ABDULLAH", class: "TAHUN 4"},
+                {id: "m14", name: "AMAL HANNA ANESSA BINTI ZAHRINI", class: "TAHUN 4"},
+                {id: "m15", name: "UMAR AL-FARUQ BIN MOHAMMAD NORMAHEZWAN", class: "TAHUN 5"},
+                {id: "m16", name: "NURUL ASSYIFA HANA BINTI ABDUL HAKIM", class: "TAHUN 5"},
+                {id: "m17", name: "AWANGKU MUHAMMAD HAJID DANISH BIN PENGIRAN MAZLAN", class: "TAHUN 6"},
+                {id: "m18", name: "MUHAMMAD AQWA SYAFI HAZMI BIN HAZIMAN", class: "TAHUN 6"},
+                {id: "m19", name: "DANIA DANISYA AZZAHRA BINTI MEZEDI", class: "TAHUN 6"},
+                {id: "m20", name: "NURWANI HAZIRAH BINTI HANAFIAH", class: "TAHUN 6"},
+                {id: "m21", name: "MOHAMMAD WAFIQ BIN MOHAMMAD IRHAM HAMDI", class: "TAHUN 3"},
+                {id: "m22", name: "NUR RAUDATUL JANNAH BINTI ABDULLAH", class: "TAHUN 1"},
+                {id: "m23", name: "SITI NUR SYAFIA AAIRA BINTI MOHAMAD SHAIFOLREZAL", class: "TAHUN 1"},
+                {id: "m24", name: "AWANGKU AQMAR ZAKIR BIN PENGIRAN OMARDINI", class: "TAHUN 3"}
+            ],
+            sukarelawan: [
+                {id: "s1", name: "MUHAMMAD FIKRI KHAIRI SHAFIY BIN HUZAIMI", class: "PRA"},
+                {id: "s2", name: "AURELLIA FIRZANAH BINTI FARIZAN", class: "PRA"},
+                {id: "s3", name: "ROZNORAFILAH AZAHRAA GIRLSYAREZANNIEZY BINTI ROZY", class: "PRA"},
+                {id: "s4", name: "MUHAMMAD ADAM RIZQI BIN ABDULLAH", class: "TAHUN 1"},
+                {id: "s5", name: "NUR ALYA JANNAH BINTI HAJI MAHYUDDIN", class: "TAHUN 1"},
+                {id: "s6", name: "NURRAFFATIEYAH ASYIFAA BINTI MUHAMMAD RAZIQ NAZHAN", class: "TAHUN 1"},
+                {id: "s7", name: "MUHAMMAD FATIH KHAIRI MUQRI BIN HUZAIMI", class: "TAHUN 2"},
+                {id: "s8", name: "NUR HAWA QALESYA BINTI MOHAMMAD FIRDAUS", class: "TAHUN 2"},
+                {id: "s9", name: "MUHAMAD RAAZIF RIDZWAN BIN RUSMIKAN", class: "TAHUN 3"},
+                {id: "s10", name: "MUHAMMAD KHAIRIL RIZQI BIN MARALI", class: "TAHUN 3"},
+                {id: "s11", name: "MUHAMMAD QAISER UKAIL BIN MOHAMMAD NAZERI", class: "TAHUN 3"},
+                {id: "s12", name: "MOHAMAD ZAWAWI BIN MOHAMAD YUSHASNI", class: "TAHUN 4"},
+                {id: "s13", name: "ATHIYAA ZAFEERAH BINTI HAJI MASHOR", class: "TAHUN 4"},
+                {id: "s14", name: "SYAZANI FIKRIYAH BINTI SAHROM MIZAN", class: "TAHUN 4"},
+                {id: "s15", name: "MOHAMMED ZHAFIR IMAN SHAH BIN MUZHAFFAR", class: "TAHUN 5"},
+                {id: "s16", name: "NUR AQILAH ADRIANA BINTI MUHAMMAD HIZAAMUDDIN", class: "TAHUN 5"},
+                {id: "s17", name: "MUHAMMAD RAFFAEL BIN MUHAMMAD RAZIQ NAZHAN", class: "TAHUN 6"},
+                {id: "s18", name: "ASSYA MASYAERA BINTI ASDEIRA", class: "TAHUN 6"},
+                {id: "s19", name: "MAZDIATUL SYAZFIEENA BINTI MAZLAN", class: "TAHUN 6"},
+                {id: "s20", name: "MUHAMMAD AMMAR ZAIM BIN MOKSIN", class: "TAHUN 6"},
+                {id: "s21", name: "MASSAHARZULHAIRIL BIN MASRI", class: "TAHUN 2"},
+                {id: "s22", name: "MUHAMMAD HASNAIN HASBULLAH BIN MOHAMMAD HASROL", class: "TAHUN 1"},
+                {id: "s23", name: "RAMSEY NOAH ANAK RACKEY ASREEN", class: "TAHUN 1"},
+                {id: "s24", name: "MARCELLIAN BIN MARDI", class: "TAHUN 3"}
+            ]
+        };
+
+        const CLUBS = [
+            { id: 'badminton', name: "Kelab Badminton", img: "https://i.imgur.com/vhT2uv4.png", color: "bg-orange-100" },
+            { id: 'green_buddies', name: "Kelab Green Buddies", img: "https://i.imgur.com/gbzhlCi.png", color: "bg-emerald-100" },
+            { id: 'multimedia', name: "Kelab Multimedia", img: "https://i.imgur.com/PjDlg0l.png", color: "bg-blue-100" },
+            { id: 'kerohanian', name: "Kelab Kerohanian", img: "https://i.imgur.com/am7pBko.png", color: "bg-purple-100" },
+            { id: 'sukarelawan', name: "Kelab Sukarelawan", img: "https://i.imgur.com/yxQz3WA.png", color: "bg-rose-100" }
+        ];
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Auth Error:", error);
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user && currentClub) loadClubData();
+        });
+
+        initAuth();
+
+        window.selectClub = (index) => {
+            currentClub = CLUBS[index];
+            document.getElementById('selection-screen').classList.add('hidden');
+            document.getElementById('main-screen').classList.remove('hidden');
+            document.getElementById('header-club-name').innerText = currentClub.name;
+            document.getElementById('header-club-img').src = currentClub.img;
+            if (currentUser) loadClubData();
+        };
+
+        window.backToSelection = () => {
+            if (unsubscribeClub) unsubscribeClub();
+            document.getElementById('selection-screen').classList.remove('hidden');
+            document.getElementById('main-screen').classList.add('hidden');
+            currentClub = null;
+            studentsData = [];
+        };
+
+        window.switchTab = (tab) => {
+            activeTab = tab;
+            ['dashboard', 'attendance', 'students'].forEach(t => {
+                document.getElementById(`content-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('tab-active');
+                document.getElementById(`tab-${t}`).classList.add('text-slate-500');
+            });
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('tab-active');
+            updateUI();
+        };
+
+        function updateUI() {
+            if (activeTab === 'dashboard') renderDashboard();
+            if (activeTab === 'attendance') renderAttendance();
+            if (activeTab === 'students') renderStudents();
+            document.getElementById('stat-total-students').innerText = studentsData.length;
+            const presentCount = studentsData.filter(s => s.attendance && s.attendance[currentMeeting]).length;
+            document.getElementById('stat-present').innerText = presentCount;
+        }
+
+        function renderDashboard() {
+            const table = document.getElementById('report-table');
+            let html = `<thead class="bg-slate-50 text-slate-600 border-b"><tr>
+                <th class="p-3 w-8 border-r font-black">BIL</th>
+                <th class="p-3 min-w-[180px] border-r font-black uppercase">NAMA MURID</th>
+                <th class="p-3 text-center border-r font-black">KELAS</th>`;
+            for (let i = 1; i <= totalMeetings; i++) html += `<th class="p-1 w-8 text-center border-r font-black">P${i}</th>`;
+            html += `<th class="p-3 w-12 text-center bg-blue-100 font-black uppercase text-[8px]">JUM</th></tr></thead><tbody>`;
+
+            studentsData.forEach((s, idx) => {
+                const sum = Object.values(s.attendance || {}).filter(Boolean).length;
+                html += `<tr class="border-b hover:bg-slate-50">
+                    <td class="p-3 text-slate-400 border-r">${idx + 1}</td>
+                    <td class="p-3 font-bold uppercase border-r text-slate-800 leading-tight">${s.name}</td>
+                    <td class="p-3 text-center text-slate-500 border-r">${s.class}</td>`;
+                for (let i = 1; i <= totalMeetings; i++) {
+                    const isPresent = s.attendance && s.attendance[i];
+                    html += `<td class="p-1 text-center border-r ${isPresent ? 'bg-emerald-50 text-emerald-700 font-black' : 'text-slate-200'}">
+                        ${isPresent ? '1' : '0'}</td>`;
+                }
+                html += `<td class="p-3 text-center font-black bg-blue-50 text-blue-700">${sum}</td></tr>`;
+            });
+            html += `</tbody>`;
+            table.innerHTML = html;
+        }
+
+        function renderAttendance() {
+            const select = document.getElementById('session-select');
+            select.innerHTML = Array.from({length: totalMeetings}, (_, i) => i + 1)
+                .map(n => `<option value="${n}" ${currentMeeting == n ? 'selected' : ''}>SESI PERJUMPAAN P${n}</option>`).join('');
+
+            const container = document.getElementById('attendance-list');
+            if (studentsData.length === 0) {
+                container.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 font-bold italic">Tiada ahli didaftarkan lagi.</div>`;
+                return;
+            }
+            container.innerHTML = studentsData.map(s => {
+                const isPresent = s.attendance && s.attendance[currentMeeting];
+                return `
+                    <div onclick="window.togglePresence('${s.id}')" 
+                        class="p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between active:scale-95 group ${isPresent ? 'bg-emerald-50 border-emerald-300 shadow-md' : 'bg-white border-slate-100'}">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black ${isPresent ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}">
+                                ${s.name.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="text-[11px] md:text-xs font-black uppercase ${isPresent ? 'text-emerald-900' : 'text-slate-800'}">${s.name}</div>
+                                <div class="text-[10px] font-bold text-slate-400">${s.class}</div>
+                            </div>
+                        </div>
+                        ${isPresent ? '<i class="fas fa-check-circle text-emerald-500 text-2xl"></i>' : '<div class="w-6 h-6 rounded-full border-2 border-slate-100"></div>'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStudents() {
+            document.getElementById('student-count-badge').innerText = `${studentsData.length} MURID`;
+            const container = document.getElementById('student-list');
+            if (studentsData.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-slate-300 font-bold italic bg-white rounded-2xl border border-dashed">Belum ada ahli didaftarkan.</div>`;
+                return;
+            }
+            container.innerHTML = studentsData.map(s => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex justify-between items-center shadow-sm hover:border-blue-200 group transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-[10px] font-black text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600">
+                            ${s.class ? s.class.charAt(0) : '?'}
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-black uppercase text-slate-800">${s.name}</div>
+                            <div class="text-[10px] font-bold text-slate-400 group-hover:text-blue-500">${s.class}</div>
+                        </div>
+                    </div>
+                    <button onclick="window.removeStudent('${s.id}')" class="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.togglePresence = (id) => {
+            const student = studentsData.find(s => s.id === id);
+            if (!student) return;
+            if (!student.attendance) student.attendance = {};
+            student.attendance[currentMeeting] = !student.attendance[currentMeeting];
+            updateUI();
+        };
+
+        window.updateAttendanceUI = () => {
+            currentMeeting = parseInt(document.getElementById('session-select').value);
+            updateUI();
+        };
+
+        window.addNewStudent = () => {
+            const nameEl = document.getElementById('new-name');
+            const classEl = document.getElementById('new-class');
+            const name = nameEl.value.trim();
+            const cls = classEl.value.trim();
+            if (!name || !cls) return;
+            studentsData.push({ id: Date.now().toString(), name: name.toUpperCase(), class: cls.toUpperCase(), attendance: {} });
+            nameEl.value = ''; classEl.value = ''; updateUI();
+        };
+
+        window.removeStudent = (id) => {
+            studentsData = studentsData.filter(s => s.id !== id);
+            updateUI();
+        };
+
+        window.addMeeting = () => { totalMeetings++; updateUI(); };
+
+        window.saveData = async () => {
+            if (!currentUser || !currentClub) return;
+            const btn = document.getElementById('save-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
+            btn.disabled = true;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'club_records', currentClub.id);
+                await setDoc(docRef, { students: studentsData, totalMeetings, updatedAt: new Date().toISOString(), clubName: currentClub.name });
+                showToast("Rekod Berjaya Disimpan!");
+            } catch (e) {
+                console.error(e);
+                showToast("Ralat Menyimpan!");
+            } finally {
+                btn.innerHTML = '<i class="fas fa-save"></i> <span class="hidden md:inline">Simpan Rekod</span>';
+                btn.disabled = false;
+            }
+        };
+
+        window.exportCSV = () => {
+            let csv = "BIL,NAMA MURID,KELAS,";
+            for(let i=1; i<=totalMeetings; i++) csv += `P${i},`;
+            csv += "JUMLAH\n";
+            studentsData.forEach((s, idx) => {
+                let row = `${idx+1},"${s.name}",${s.class},`;
+                let sum = 0;
+                for(let i=1; i<=totalMeetings; i++) {
+                    const v = (s.attendance && s.attendance[i]) ? 1 : 0;
+                    row += `${v},`;
+                    sum += v;
+                }
+                row += `${sum}\n`;
+                csv += row;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `kehadiran_${currentClub.id}_2026.csv`);
+            a.click();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        async function loadClubData() {
+            if (!currentUser || !currentClub) return;
+            if (unsubscribeClub) unsubscribeClub();
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'club_records', currentClub.id);
+            unsubscribeClub = onSnapshot(docRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    studentsData = data.students || [];
+                    totalMeetings = data.totalMeetings || 12;
+                } else {
+                    // Muat data master jika tiada data di DB
+                    studentsData = MASTER_DATA[currentClub.id] ? MASTER_DATA[currentClub.id].map(s => ({...s, attendance: {}})) : [];
+                    totalMeetings = 12;
+                }
+                updateUI();
+            }, (err) => {
+                console.error(err);
+                if (err.code === 'permission-denied') initAuth();
+            });
+        }
+
+        const grid = document.getElementById('club-grid');
+        grid.innerHTML = CLUBS.map((club, idx) => `
+            <button onclick="selectClub(${idx})" class="bg-white/95 backdrop-blur-sm p-6 rounded-2xl shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all border border-white/20 text-left group active:scale-95">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 ${club.color} p-2 shadow-inner">
+                    <img src="${club.img}" class="w-full h-full object-contain">
+                </div>
+                <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-700">${club.name}</h3>
+                <p class="text-[10px] text-slate-400 mt-2 flex items-center gap-1 group-hover:text-blue-600 font-black uppercase">
+                    Urus Kehadiran <i class="fas fa-chevron-right text-[8px]"></i>
+                </p>
+            </button>
+        `).join('');
+    </script>
+</body>
+</html>
